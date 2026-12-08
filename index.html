@@ -1,0 +1,1199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Yaadein — Family Photo Organizer</title>
+
+    <style>
+      :root {
+        --pink: #d96d8b;
+        --pink-light: #fcecf1;
+        --cream: #fffaf6;
+        --ink: #302b30;
+        --muted: #817981;
+        --green: #537c65;
+        --border: #eee4e6;
+        --shadow: 0 12px 40px rgba(75, 43, 55, 0.07);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: Inter, "Segoe UI", Arial, sans-serif;
+        background: #f8f5f3;
+        color: var(--ink);
+      }
+
+      button {
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:focus-visible {
+        outline: 3px solid #ad6680;
+        outline-offset: 3px;
+      }
+
+      .app {
+        max-width: 1120px;
+        min-height: 100vh;
+        margin: auto;
+        background: var(--cream);
+      }
+
+      header {
+        height: 76px;
+        padding: 0 6%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -1px;
+      }
+
+      .logo-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 13px;
+        background: var(--pink-light);
+        display: grid;
+        place-items: center;
+        font-size: 21px;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .language {
+        border: 1px solid var(--border);
+        background: white;
+        border-radius: 30px;
+        padding: 9px 14px;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      main {
+        padding: 55px 7%;
+        min-height: 720px;
+      }
+
+      .page {
+        display: none;
+      }
+      .page.active {
+        display: block;
+        animation: appear 0.3s ease;
+      }
+
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .eyebrow {
+        color: var(--pink);
+        text-transform: uppercase;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+      }
+
+      h1 {
+        font-size: clamp(34px, 5vw, 52px);
+        letter-spacing: -2px;
+        line-height: 1.1;
+        margin: 0 0 18px;
+      }
+
+      h2 {
+        font-size: 27px;
+        letter-spacing: -1px;
+        margin: 0 0 12px;
+      }
+
+      h3 {
+        margin: 0 0 8px;
+      }
+
+      p {
+        color: var(--muted);
+        line-height: 1.7;
+        font-size: 15px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        align-items: center;
+        gap: 55px;
+        min-height: 480px;
+      }
+
+      .hero-art {
+        min-height: 330px;
+        border-radius: 30px;
+        background: linear-gradient(145deg, #f8dce4, #f6e9d7);
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .photo-stack {
+        width: 190px;
+        height: 235px;
+        background: white;
+        padding: 12px;
+        border-radius: 15px;
+        transform: rotate(-8deg);
+        box-shadow: var(--shadow);
+      }
+
+      .photo-inner {
+        height: 100%;
+        border-radius: 9px;
+        background: linear-gradient(150deg, #e7b9a9, #b97e79, #78616c);
+        display: grid;
+        place-items: center;
+        font-size: 75px;
+      }
+
+      .photo-stack.second {
+        position: absolute;
+        transform: rotate(10deg) translate(65px, 20px);
+        z-index: 0;
+      }
+
+      .photo-stack.first {
+        z-index: 1;
+      }
+
+      .primary,
+      .secondary,
+      .danger {
+        border: none;
+        padding: 14px 22px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 14px;
+        transition: 0.2s;
+      }
+
+      .primary {
+        background: var(--pink);
+        color: white;
+        box-shadow: 0 5px 15px #d96d8b35;
+      }
+
+      .primary:hover {
+        background: #c65879;
+        transform: translateY(-2px);
+      }
+
+      .secondary {
+        background: white;
+        color: var(--ink);
+        border: 1px solid var(--border);
+      }
+
+      .secondary:hover {
+        background: var(--pink-light);
+      }
+
+      .danger {
+        background: #fff0ee;
+        color: #b84e48;
+      }
+
+      .button-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 11px;
+        margin-top: 25px;
+      }
+
+      .note {
+        margin-top: 25px;
+        padding: 16px;
+        background: #f8f1e9;
+        border-radius: 12px;
+        color: #776b60;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 27px;
+        box-shadow: var(--shadow);
+      }
+
+      .center {
+        max-width: 660px;
+        margin: 35px auto;
+        text-align: center;
+      }
+
+      .center .panel {
+        text-align: left;
+      }
+
+      .icon-circle {
+        width: 65px;
+        height: 65px;
+        border-radius: 50%;
+        background: var(--pink-light);
+        display: grid;
+        place-items: center;
+        font-size: 28px;
+        margin: 0 auto 22px;
+      }
+
+      .disclosure-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+      }
+
+      .disclosure-list li {
+        padding: 13px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 14px;
+        display: flex;
+        gap: 12px;
+        line-height: 1.5;
+      }
+
+      .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 30px;
+      }
+
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 17px;
+      }
+
+      .person-card {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 17px;
+        overflow: hidden;
+      }
+
+      .avatar {
+        height: 155px;
+        display: grid;
+        place-items: center;
+        font-size: 64px;
+      }
+
+      .a1 {
+        background: linear-gradient(135deg, #f2d6c6, #d9a9a0);
+      }
+      .a2 {
+        background: linear-gradient(135deg, #d8c8e9, #ad9bbd);
+      }
+      .a3 {
+        background: linear-gradient(135deg, #d9e8d6, #a5bea2);
+      }
+      .a4 {
+        background: linear-gradient(135deg, #f2dfbd, #d8b889);
+      }
+
+      .person-info {
+        padding: 16px;
+      }
+
+      .person-info p {
+        font-size: 12px;
+        margin: 5px 0 12px;
+      }
+
+      .tag {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 30px;
+        background: var(--pink-light);
+        color: #ad5874;
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .tag.green {
+        background: #eaf4ed;
+        color: var(--green);
+      }
+
+      .tag.yellow {
+        background: #fff4dd;
+        color: #97732c;
+      }
+
+      .person-info button {
+        width: 100%;
+        font-size: 12px;
+        padding: 10px;
+        margin-top: 7px;
+      }
+
+      .split {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin: 25px 0;
+      }
+
+      .info-card {
+        background: #faf6f4;
+        border-radius: 14px;
+        padding: 20px;
+      }
+
+      .info-card p {
+        font-size: 13px;
+      }
+
+      .status {
+        border-left: 4px solid var(--pink);
+        padding: 13px 16px;
+        background: #fff4f6;
+        border-radius: 7px;
+        margin: 20px 0;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .success-icon {
+        font-size: 65px;
+        margin-bottom: 15px;
+      }
+
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 22px 6%;
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 25px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #332c32;
+        color: white;
+        padding: 13px 22px;
+        border-radius: 12px;
+        font-size: 13px;
+        display: none;
+        z-index: 10;
+        box-shadow: var(--shadow);
+        max-width: 90%;
+        text-align: center;
+      }
+
+      @media (max-width: 700px) {
+        main {
+          padding: 35px 6%;
+        }
+        .hero {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+        .hero-art {
+          min-height: 270px;
+        }
+        .photo-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .split {
+          grid-template-columns: 1fr;
+        }
+        header {
+          padding: 0 5%;
+        }
+        .section-heading {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .photo-grid {
+          grid-template-columns: 1fr;
+        }
+        h1 {
+          font-size: 36px;
+        }
+        .button-row button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <header>
+        <div class="logo">
+          <div class="logo-icon">♡</div>
+          Yaadein
+        </div>
+        <div class="header-right">
+          <button class="language" onclick="toggleLanguage()" id="langBtn">
+            हिंदी / English
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- WELCOME -->
+        <section class="page active" id="welcome">
+          <div class="hero">
+            <div>
+              <div
+                class="eyebrow"
+                data-en="MEMORIES, WITH RESPECT"
+                data-hi="YAADON KE SAATH, IZZAT BHI"
+              >
+                MEMORIES, WITH RESPECT
+              </div>
+              <h1
+                data-en="Your family memories deserve care."
+                data-hi="Aapki family memories ko bhi care chahiye."
+              >
+                Your family memories deserve care.
+              </h1>
+              <p
+                data-en="Organize your family photos in a simpler, safer way. You stay in control of who gets included."
+                data-hi="Apni family photos ko aasani aur safety ke saath organize karein. Kaun include hoga, iska control aapke paas rahega."
+              >
+                Organize your family photos in a simpler, safer way. You stay in
+                control of who gets included.
+              </p>
+              <div class="button-row">
+                <button
+                  class="primary"
+                  onclick="showPage('disclosure')"
+                  data-en="Get started →"
+                  data-hi="Shuru karein →"
+                >
+                  Get started →
+                </button>
+                <button
+                  class="secondary"
+                  onclick="showPage('home')"
+                  data-en="Explore demo"
+                  data-hi="Demo dekhein"
+                >
+                  Explore demo
+                </button>
+              </div>
+              <p
+                style="font-size: 11px"
+                data-en="A simple photo-organizing experience for everyone."
+                data-hi="Har kisi ke liye ek simple photo organizing experience."
+              >
+                A simple photo-organizing experience for everyone.
+              </p>
+            </div>
+
+            <div class="hero-art">
+              <div class="photo-stack second">
+                <div class="photo-inner">🌸</div>
+              </div>
+              <div class="photo-stack first">
+                <div class="photo-inner">👨‍👩‍👧‍👦</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- DISCLOSURE -->
+        <section class="page" id="disclosure">
+          <div class="center">
+            <div class="icon-circle">🔒</div>
+            <div
+              class="eyebrow"
+              data-en="BEFORE WE BEGIN"
+              data-hi="SHURU KARNE SE PEHLE"
+            >
+              BEFORE WE BEGIN
+            </div>
+            <h2
+              data-en="Your photos. Your choice."
+              data-hi="Aapki photos. Aapki marzi."
+            >
+              Your photos. Your choice.
+            </h2>
+            <p
+              data-en="This feature uses AI-style suggestions to help organize photos. Here's what you should know first."
+              data-hi="Yeh feature photos organize karne mein madad ke liye AI-style suggestions use karta hai. Pehle yeh jaan lijiye."
+            >
+              This feature uses AI-style suggestions to help organize photos.
+              Here's what you should know first.
+            </p>
+            <div class="panel">
+              <ul class="disclosure-list">
+                <li>
+                  <span>✦</span
+                  ><span
+                    data-en="Suggestions are not confirmed identities."
+                    data-hi="Suggestions kisi ki confirmed identity nahi hain."
+                    >Suggestions are not confirmed identities.</span
+                  >
+                </li>
+                <li>
+                  <span>✦</span
+                  ><span
+                    data-en="Nobody is automatically named or grouped."
+                    data-hi="Kisi ka naam ya group automatically nahi banega."
+                    >Nobody is automatically named or grouped.</span
+                  >
+                </li>
+                <li>
+                  <span>✦</span
+                  ><span
+                    data-en="You can skip, exclude or correct a suggestion."
+                    data-hi="Aap suggestion skip, exclude ya correct kar sakte hain."
+                    >You can skip, exclude or correct a suggestion.</span
+                  >
+                </li>
+                <li>
+                  <span>✦</span
+                  ><span
+                    data-en="This demo uses fictional people and mock results. No real photos are uploaded."
+                    data-hi="Is demo mein fictional log aur mock results hain. Koi real photo upload nahi hoti."
+                    >This demo uses fictional people and mock results. No real
+                    photos are uploaded.</span
+                  >
+                </li>
+              </ul>
+              <div class="note">
+                <strong
+                  data-en="A small but important reminder"
+                  data-hi="Ek zaroori baat"
+                  >A small but important reminder</strong
+                ><br />
+                <span
+                  data-en="Owning a photo does not mean you have another person's permission to identify or group them."
+                  data-hi="Photo ka owner hona, usmein dikh rahe doosre person ko identify ya group karne ki permission nahi hai."
+                  >Owning a photo does not mean you have another person's
+                  permission to identify or group them.</span
+                >
+              </div>
+              <div class="button-row">
+                <button
+                  class="primary"
+                  onclick="showPage('home')"
+                  data-en="I understand — Continue"
+                  data-hi="Samajh gayi — Aage badhein"
+                >
+                  I understand — Continue
+                </button>
+                <button
+                  class="secondary"
+                  onclick="showPage('welcome')"
+                  data-en="Go back"
+                  data-hi="Wapas jaayein"
+                >
+                  Go back
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOME -->
+        <section class="page" id="home">
+          <div class="section-heading">
+            <div>
+              <div
+                class="eyebrow"
+                data-en="YOUR PHOTO SPACE"
+                data-hi="AAPKI PHOTO GALLERY"
+              >
+                YOUR PHOTO SPACE
+              </div>
+              <h2 data-en="People & memories" data-hi="Log aur yaadein">
+                People & memories
+              </h2>
+              <p
+                data-en="Review suggestions before creating any groups."
+                data-hi="Koi bhi group banane se pehle suggestions check karein."
+              >
+                Review suggestions before creating any groups.
+              </p>
+            </div>
+            <span class="tag green">DEMO MODE</span>
+          </div>
+
+          <div class="status">
+            <strong data-en="Privacy first" data-hi="Privacy sabse pehle"
+              >Privacy first</strong
+            ><br />
+            <span
+              data-en="Nothing gets grouped until you review it."
+              data-hi="Aapke review ke bina kuch bhi group nahi hoga."
+              >Nothing gets grouped until you review it.</span
+            >
+          </div>
+
+          <div class="photo-grid">
+            <div class="person-card">
+              <div class="avatar a1">👩🏻</div>
+              <div class="person-info">
+                <span
+                  class="tag yellow"
+                  data-en="Needs permission"
+                  data-hi="Permission zaroori"
+                  >Needs permission</span
+                >
+                <h3>Asha</h3>
+                <p
+                  data-en="3 suggested photos · Fictional person"
+                  data-hi="3 suggested photos · Kalpanik person"
+                >
+                  3 suggested photos · Fictional person
+                </p>
+                <button
+                  class="primary"
+                  onclick="showPage('review')"
+                  data-en="Review suggestion"
+                  data-hi="Suggestion dekhein"
+                >
+                  Review suggestion
+                </button>
+              </div>
+            </div>
+
+            <div class="person-card">
+              <div class="avatar a2">👩🏽</div>
+              <div class="person-info">
+                <span class="tag yellow" data-en="Not sure" data-hi="Pakka nahi"
+                  >Not sure</span
+                >
+                <h3>Meera</h3>
+                <p
+                  data-en="2 possible matches · Fictional person"
+                  data-hi="2 possible matches · Kalpanik person"
+                >
+                  2 possible matches · Fictional person
+                </p>
+                <button
+                  class="secondary"
+                  onclick="showPage('uncertain')"
+                  data-en="Review manually"
+                  data-hi="Khud check karein"
+                >
+                  Review manually
+                </button>
+              </div>
+            </div>
+
+            <div class="person-card">
+              <div class="avatar a3">👩🏾</div>
+              <div class="person-info">
+                <span
+                  class="tag"
+                  data-en="Correction needed"
+                  data-hi="Correction zaroori"
+                  >Correction needed</span
+                >
+                <h3>Riya</h3>
+                <p
+                  data-en="2 different people matched · Fictional"
+                  data-hi="2 alag log match hue · Kalpanik"
+                >
+                  2 different people matched · Fictional
+                </p>
+                <button
+                  class="secondary"
+                  onclick="showPage('wrong')"
+                  data-en="Check match"
+                  data-hi="Match check karein"
+                >
+                  Check match
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button
+              class="secondary"
+              onclick="skipAI()"
+              data-en="Skip AI & organize manually"
+              data-hi="AI skip karein aur manually organize karein"
+            >
+              Skip AI & organize manually
+            </button>
+          </div>
+        </section>
+
+        <!-- MAIN PERMISSION REVIEW -->
+        <section class="page" id="review">
+          <div
+            class="eyebrow"
+            data-en="SUGGESTION REVIEW · 01"
+            data-hi="SUGGESTION REVIEW · 01"
+          >
+            SUGGESTION REVIEW · 01
+          </div>
+          <h2 data-en="Meet Asha" data-hi="Asha se miliye">Meet Asha</h2>
+          <p
+            data-en="Our demo has found 3 photos that may show the same person."
+            data-hi="Hamare demo ko 3 photos mili hain jinmein shayad ek hi person hain."
+          >
+            Our demo has found 3 photos that may show the same person.
+          </p>
+
+          <div class="split">
+            <div class="info-card">
+              <div class="avatar a1" style="border-radius: 13px">👩🏻</div>
+              <h3 style="margin-top: 15px">Asha</h3>
+              <p
+                data-en="Fictional person · 3 suggested photos"
+                data-hi="Kalpanik person · 3 suggested photos"
+              >
+                Fictional person · 3 suggested photos
+              </p>
+            </div>
+            <div class="info-card">
+              <h3 data-en="Before grouping" data-hi="Group banane se pehle">
+                Before grouping
+              </h3>
+              <p
+                data-en="A suggestion is not permission. The person must agree separately."
+                data-hi="Suggestion permission nahi hota. Person ki alag se permission zaroori hai."
+              >
+                A suggestion is not permission. The person must agree
+                separately.
+              </p>
+              <span class="tag yellow" id="permissionStatus"
+                >Permission pending</span
+              >
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3
+              data-en="What would you like to do?"
+              data-hi="Aap kya karna chahenge?"
+            >
+              What would you like to do?
+            </h3>
+            <p
+              data-en="Choose how this fictional suggestion should be handled."
+              data-hi="Is fictional suggestion ke liye apna decision chunein."
+            >
+              Choose how this fictional suggestion should be handled.
+            </p>
+            <div class="button-row">
+              <button
+                class="primary"
+                onclick="grantPermission()"
+                data-en="Use fictional granted scenario"
+                data-hi="Fictional permission granted"
+              >
+                Use fictional granted scenario
+              </button>
+              <button
+                class="secondary"
+                onclick="requestPermission()"
+                data-en="Request permission"
+                data-hi="Permission maangein"
+              >
+                Request permission
+              </button>
+              <button
+                class="danger"
+                onclick="excludePerson()"
+                data-en="Exclude this person"
+                data-hi="Is person ko exclude karein"
+              >
+                Exclude this person
+              </button>
+            </div>
+            <div
+              class="note"
+              data-en="The granted option only represents a fictional test scenario. It does not contact anyone or verify real consent."
+              data-hi="Granted option sirf ek fictional test scenario hai. Yeh kisi ko contact nahi karta aur real consent verify nahi karta."
+            >
+              The granted option only represents a fictional test scenario. It
+              does not contact anyone or verify real consent.
+            </div>
+          </div>
+          <div class="button-row">
+            <button
+              class="secondary"
+              onclick="showPage('home')"
+              data-en="← Back to photos"
+              data-hi="← Photos par wapas"
+            >
+              ← Back to photos
+            </button>
+          </div>
+        </section>
+
+        <!-- UNCERTAIN -->
+        <section class="page" id="uncertain">
+          <div
+            class="eyebrow"
+            data-en="UNCERTAIN MATCH · 02"
+            data-hi="UNCERTAIN MATCH · 02"
+          >
+            UNCERTAIN MATCH · 02
+          </div>
+          <div class="icon-circle">❔</div>
+          <h2
+            data-en="We're not completely sure."
+            data-hi="Humein poora yakeen nahi hai."
+          >
+            We're not completely sure.
+          </h2>
+          <p
+            data-en="These two photos might show Meera, but the suggestion is uncertain. We won't automatically combine them."
+            data-hi="In dono photos mein shayad Meera hain, lekin suggestion uncertain hai. Hum automatically combine nahi karenge."
+          >
+            These two photos might show Meera, but the suggestion is uncertain.
+            We won't automatically combine them.
+          </p>
+
+          <div class="split">
+            <div class="info-card">
+              <div class="avatar a2" style="border-radius: 12px">👩🏽</div>
+              <h3>Photo A</h3>
+              <p>Fictional sample</p>
+            </div>
+            <div class="info-card">
+              <div class="avatar a4" style="border-radius: 12px">👩🏽</div>
+              <h3>Photo B</h3>
+              <p>Fictional sample</p>
+            </div>
+          </div>
+
+          <div class="status">
+            <strong
+              data-en="Not sure these photos show the same person."
+              data-hi="Pakka nahi ki dono photos mein ek hi person hain."
+              >Not sure these photos show the same person.</strong
+            ><br />
+            <span
+              data-en="You can review manually or leave them separate."
+              data-hi="Aap khud check karein ya inhe alag rakhein."
+              >You can review manually or leave them separate.</span
+            >
+          </div>
+          <div class="button-row">
+            <button
+              class="primary"
+              onclick="manualReview()"
+              data-en="Review manually"
+              data-hi="Manually check karein"
+            >
+              Review manually
+            </button>
+            <button
+              class="secondary"
+              onclick="leaveSeparate()"
+              data-en="Leave ungrouped"
+              data-hi="Alag rakhein"
+            >
+              Leave ungrouped
+            </button>
+          </div>
+          <div class="button-row">
+            <button
+              class="secondary"
+              onclick="showPage('home')"
+              data-en="← Back"
+              data-hi="← Wapas"
+            >
+              ← Back
+            </button>
+          </div>
+        </section>
+
+        <!-- WRONG MATCH -->
+        <section class="page" id="wrong">
+          <div
+            class="eyebrow"
+            data-en="CORRECTION · 03"
+            data-hi="CORRECTION · 03"
+          >
+            CORRECTION · 03
+          </div>
+          <h2
+            data-en="Not the same person?"
+            data-hi="Kya ye ek hi person nahi hain?"
+          >
+            Not the same person?
+          </h2>
+          <p
+            data-en="The demo accidentally suggested these two fictional people belong together. You can correct the match."
+            data-hi="Demo ne galti se in do fictional logon ko ek group mein suggest kiya hai. Aap ise correct kar sakte hain."
+          >
+            The demo accidentally suggested these two fictional people belong
+            together. You can correct the match.
+          </p>
+
+          <div class="split">
+            <div class="info-card">
+              <div class="avatar a1" style="border-radius: 12px">👩🏻</div>
+              <h3>Person A</h3>
+              <p>Fictional sample</p>
+            </div>
+            <div class="info-card">
+              <div class="avatar a3" style="border-radius: 12px">👩🏾</div>
+              <h3>Person B</h3>
+              <p>Fictional sample</p>
+            </div>
+          </div>
+          <div class="status">
+            <strong
+              data-en="Incorrect suggestion detected"
+              data-hi="Galat suggestion mila"
+              >Incorrect suggestion detected</strong
+            ><br />
+            <span
+              data-en="These are two different fictional people. They should not be merged."
+              data-hi="Ye do alag fictional log hain. Inhe ek group mein nahi rakhna chahiye."
+              >These are two different fictional people. They should not be
+              merged.</span
+            >
+          </div>
+          <div class="button-row">
+            <button
+              class="primary"
+              onclick="correctMatch()"
+              data-en="Not the same person"
+              data-hi="Alag-alag log hain"
+            >
+              Not the same person
+            </button>
+            <button
+              class="secondary"
+              onclick="showPage('home')"
+              data-en="Keep for review"
+              data-hi="Baad mein check karein"
+            >
+              Keep for review
+            </button>
+          </div>
+        </section>
+
+        <!-- SUCCESS -->
+        <section class="page" id="success">
+          <div class="center">
+            <div class="success-icon">🌷</div>
+            <div class="eyebrow" data-en="ALL DONE" data-hi="HO GAYA">
+              ALL DONE
+            </div>
+            <h1
+              data-en="Your memories, your way."
+              data-hi="Aapki yaadein, aapke tareeke se."
+            >
+              Your memories, your way.
+            </h1>
+            <p
+              id="successMessage"
+              data-en="Your choice has been saved in this demo."
+              data-hi="Aapka decision is demo mein save ho gaya hai."
+            >
+              Your choice has been saved in this demo.
+            </p>
+            <div class="panel">
+              <h3 data-en="What happened?" data-hi="Kya hua?">
+                What happened?
+              </h3>
+              <p id="resultText">Your action was completed.</p>
+              <div
+                class="note"
+                data-en="This is a demonstration using fictional people and prewritten outcomes. No actual photo processing or permission request has taken place."
+                data-hi="Yeh fictional logon aur prewritten results ka demo hai. Koi real photo processing ya permission request nahi hui."
+              >
+                This is a demonstration using fictional people and prewritten
+                outcomes. No actual photo processing or permission request has
+                taken place.
+              </div>
+            </div>
+            <div class="button-row" style="justify-content: center">
+              <button
+                class="primary"
+                onclick="showPage('home')"
+                data-en="Back to photos"
+                data-hi="Photos par wapas"
+              >
+                Back to photos
+              </button>
+              <button
+                class="secondary"
+                onclick="showPage('welcome')"
+                data-en="Start again"
+                data-hi="Dobara shuru karein"
+              >
+                Start again
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>♡ Yaadein — Family Photo Organizer</span>
+        <span>Privacy · Choice · Respect</span>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      let currentLanguage = "en";
+      let previousPage = "home";
+      let previousResult = "";
+
+      function showPage(id) {
+        document.querySelectorAll(".page").forEach((page) => {
+          page.classList.remove("active");
+        });
+        document.getElementById(id).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function toast(message) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.style.display = "block";
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => {
+          el.style.display = "none";
+        }, 2800);
+      }
+
+      function finish(title, message) {
+        document.getElementById("successMessage").textContent = title;
+        document.getElementById("resultText").textContent = message;
+        showPage("success");
+      }
+
+      function grantPermission() {
+        document.getElementById("permissionStatus").textContent =
+          "Fictional permission granted";
+        finish(
+          "Asha's fictional permission scenario is granted.",
+          "Asha can now be included in the demo grouping. This represents a fictional test condition, not verified real consent.",
+        );
+      }
+
+      function requestPermission() {
+        finish(
+          "Permission request is pending.",
+          "No grouping has taken place. The person remains ungrouped until permission is represented as granted in the test scenario.",
+        );
+      }
+
+      function excludePerson() {
+        finish(
+          "Asha has been excluded.",
+          "Asha will not be named or grouped. You can still organize photos manually.",
+        );
+      }
+
+      function manualReview() {
+        finish(
+          "Manual review selected.",
+          "The two photos remain separate until the user makes a decision. No automatic match was accepted.",
+        );
+      }
+
+      function leaveSeparate() {
+        finish(
+          "Photos left ungrouped.",
+          "The uncertain suggestion was not accepted. Both photos remain separate.",
+        );
+      }
+
+      function correctMatch() {
+        previousPage = "wrong";
+        previousResult =
+          "The incorrect match was separated. The two fictional people are now in different groups.";
+        finish(
+          "The incorrect match has been corrected.",
+          previousResult + " You can undo this correction if needed.",
+        );
+        document.getElementById("resultText").textContent +=
+          " Undo is available.";
+        const undo = document.createElement("button");
+        undo.className = "secondary";
+        undo.style.marginTop = "15px";
+        undo.textContent = "↶ Undo correction";
+        undo.onclick = undoCorrection;
+        document
+          .getElementById("success")
+          .querySelector(".panel")
+          .appendChild(undo);
+      }
+
+      function undoCorrection() {
+        toast(
+          "Correction undone. The fictional suggestion is restored for review.",
+        );
+        showPage("wrong");
+      }
+
+      function skipAI() {
+        finish(
+          "Manual organization selected.",
+          "AI suggestions were skipped. You can organize your photos without face grouping.",
+        );
+      }
+
+      function toggleLanguage() {
+        currentLanguage = currentLanguage === "en" ? "hi" : "en";
+        document.documentElement.lang = currentLanguage === "en" ? "en" : "hi";
+
+        document.querySelectorAll("[data-en][data-hi]").forEach((el) => {
+          el.textContent = el.getAttribute("data-" + currentLanguage);
+        });
+
+        document.getElementById("langBtn").textContent =
+          currentLanguage === "en" ? "हिंदी / English" : "English / हिंदी";
+      }
+    </script>
+  </body>
+</html>
